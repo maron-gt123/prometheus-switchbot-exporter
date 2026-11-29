@@ -5,8 +5,4 @@ resources:
   - deployment.yaml
   - service.yaml
   - servicemonitor.yaml
-
-secretGenerator:
-  - name: switchbot-thermometer-config
-    files:
-      - config.yml
+  - config.yml
