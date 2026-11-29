@@ -1,0 +1,9 @@
+# ============================================================
+# SwitchBot Configuration
+# ============================================================
+switchbot:
+  # SwitchBot Open API Token
+  token: "YOUR_SWITCHBOT_TOKEN"
+
+  # SwitchBot Open API Secret
+  secret: "YOUR_SWITCHBOT_SECRET"
