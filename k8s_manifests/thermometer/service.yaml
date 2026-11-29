@@ -1,0 +1,16 @@
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: switchbot-thermometer
+  labels:
+    app.kubernetes.io/name: switchbot-thermometer
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: switchbot-thermometer
+  ports:
+    - name: metrics
+      port: 9105
+      targetPort: metrics
+      protocol: TCP
