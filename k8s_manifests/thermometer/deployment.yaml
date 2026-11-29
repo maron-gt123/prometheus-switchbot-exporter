@@ -21,6 +21,9 @@ spec:
           imagePullPolicy: Always
 
           env:
+            - name: TZ
+              value: UTC
+
             - name: CONFIG_FILE
               value: /app/config/config.yml
 
