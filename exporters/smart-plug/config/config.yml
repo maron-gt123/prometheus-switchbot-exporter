@@ -1,0 +1,18 @@
+# ============================================================
+# SwitchBot Configuration
+# ============================================================
+switchbot:
+  token: "AAAAAAA"
+  secret: "BBBBBBB"
+
+  devices:
+    - id: "ABCDEFG"
+    - id: "HIJKLMN"
+
+exporter:
+  host: "0.0.0.0"
+  port: 9106
+  polling_interval: 60
+
+logging:
+  level: "INFO"
