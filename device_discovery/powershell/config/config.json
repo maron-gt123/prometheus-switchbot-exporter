@@ -1,0 +1,6 @@
+{
+    "switchbot": {
+        "token": "YOUR_SWITCHBOT_TOKEN",
+        "secret": "YOUR_SWITCHBOT_SECRET"
+    }
+}
