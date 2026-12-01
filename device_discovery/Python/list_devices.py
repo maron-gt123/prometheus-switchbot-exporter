@@ -163,6 +163,26 @@ def main():
         else:
             print("温湿度計候補が見つかりませんでした。")
 
+        plug_devices = [
+            device for device in device_list
+            if "plug" in device.get("deviceType", "").lower()
+        ]
+
+        print()
+        print("=" * 90)
+        print("Plug Candidates")
+        print("=" * 90)
+
+        if plug_devices:
+            for device in plug_devices:
+                print(
+                    f"Name : {device.get('deviceName')}\n"
+                    f"ID   : {device.get('deviceId')}\n"
+                    f"Type : {device.get('deviceType')}\n"
+                )
+        else:
+            print("スマートプラグが見つかりませんでした。.")
+
         print("Device list retrieval completed.")
 
     except requests.exceptions.HTTPError as error:

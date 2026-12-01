@@ -260,6 +260,40 @@ try {
     }
 
     # --------------------------------------------------------
+    # Plug Candidates
+    # --------------------------------------------------------
+
+    $PlugDevices = @(
+        $DeviceList | Where-Object {
+            $_.deviceType -match "plug"
+        }
+    )
+
+    Write-Host ""
+    Write-Host ("=" * 100) -ForegroundColor Cyan
+    Write-Host "Plug Candidates" -ForegroundColor Cyan
+    Write-Host ("=" * 100) -ForegroundColor Cyan
+
+    if ($PlugDevices.Count -gt 0) {
+
+        $PlugTable = @(
+            foreach ($Device in $PlugDevices) {
+                [PSCustomObject]@{
+                    DeviceName = $Device.deviceName
+                    DeviceID   = $Device.deviceId
+                    DeviceType = $Device.deviceType
+                }
+            }
+        )
+
+        $PlugTable | Format-Table -AutoSize | Out-Host
+
+    }
+    else {
+        Write-Host "No plug candidates found." -ForegroundColor Yellow
+    }
+
+    # --------------------------------------------------------
     # Summary
     # --------------------------------------------------------
 
@@ -269,6 +303,7 @@ try {
     Write-Host "Physical Devices       : $($DeviceList.Count)"
     Write-Host "Infrared Remote Devices: $($InfraredList.Count)"
     Write-Host "Meter Candidates       : $($MeterDevices.Count)"
+    Write-Host "Plug Candidates        : $($PlugDevices.Count)"
     Write-Host ("=" * 100) -ForegroundColor Green
 
 }
