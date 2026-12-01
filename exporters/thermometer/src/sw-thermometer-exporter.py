@@ -1,67 +1,67 @@
 # ============================================================
 # SwitchBot Thermometer Exporter
 #
-# SwitchBot APIから温湿度計の情報を取得し、
-# Prometheus形式のメトリクスとして公開する。
+# Retrieves thermometer and hygrometer data from the SwitchBot API
+# and exposes it as Prometheus metrics.
 #
-# 公開エンドポイント:
-#   http://<IPアドレス>:9105/metrics
+# Exposed endpoint:
+#   http://<IP_ADDRESS>:9105/metrics
 #
-# 設定ファイル:
+# Configuration file:
 #   config/config.yml
 # ============================================================
 
 
 # ------------------------------------------------------------
-# 標準ライブラリ
+# Standard library
 # ------------------------------------------------------------
 
-import base64       # API認証用の署名をBase64エンコードする
-import hashlib      # SHA256ハッシュ計算
-import hmac         # HMAC署名の生成
-import logging      # ログ出力
-import os           # 環境変数の取得
-import threading    # スレッド制御用（現バージョンでは未使用）
-import time         # 時刻取得・定期実行間隔の制御
-import uuid         # API認証用のNonce生成
+import base64
+import hashlib
+import hmac
+import logging
+import os
+import threading
+import time
+import uuid
 
 
 # ------------------------------------------------------------
-# 外部ライブラリ
+# External libraries
 # ------------------------------------------------------------
 
-import requests     # HTTP通信（SwitchBot APIへのアクセス）
-import yaml         # YAML形式の設定ファイル読み込み
+import requests
+import yaml
 
 from prometheus_client import Gauge, start_http_server
 # Gauge:
-#   Prometheusに数値メトリクスを登録するためのクラス
+#   Class used to register numeric metrics with Prometheus
 #
 # start_http_server:
-#   PrometheusからアクセスされるHTTPサーバーを起動する
+#   Starts the HTTP server accessed by Prometheus
 
 
 # ============================================================
-# SwitchBot API設定
+# SwitchBot API configuration
 # ============================================================
 
-# SwitchBot Open API v1.1のベースURL
+# Base URL for the SwitchBot Open API v1.1
 API_BASE_URL = "https://api.switch-bot.com/v1.1"
 
 
 # ============================================================
-# Prometheus メトリクス定義
+# Prometheus metric definitions
 # ============================================================
 #
 # Gauge:
-#   温度・湿度・バッテリー残量など、
-#   増減する数値を記録するメトリクス形式。
+#   A metric type for values that can increase or decrease,
+#   such as temperature, humidity, and battery level.
 #
-# ラベル:
-#   device    : config.ymlで指定したデバイス名
-#   device_id : SwitchBotのデバイスID
+# Labels:
+#   device    : Device name returned by the SwitchBot API
+#   device_id : SwitchBot device ID
 #
-# 複数のデバイスを同じExporterで管理できる。
+# Multiple devices can be managed by the same exporter.
 # ============================================================
 
 
@@ -104,7 +104,7 @@ LAST_SCRAPE = Gauge(
 
 
 # ============================================================
-# 設定ファイル読み込み
+# Loads the configuration file
 # ============================================================
 
 def load_config():
@@ -122,7 +122,7 @@ def load_config():
 
 
 # ============================================================
-# ログ設定
+# Logging configuration
 # ============================================================
 
 def setup_logging(level):
@@ -142,13 +142,13 @@ def setup_logging(level):
 
 
 # ============================================================
-# SwitchBot APIクライアント
+# SwitchBot API client
 # ============================================================
 #
-# API認証とHTTP通信を担当するクラス。
+# Handles API authentication and HTTP communication.
 #
-# SwitchBot Open API v1.1では、
-# Token / Secretを使用したHMAC-SHA256認証が必要。
+# The SwitchBot Open API v1.1 requires
+# HMAC-SHA256 authentication using a Token and Secret.
 # ============================================================
 
 class SwitchBotClient:
@@ -164,7 +164,7 @@ class SwitchBotClient:
         self.session = requests.Session()
 
     # --------------------------------------------------------
-    # API認証ヘッダー生成
+    # Generate API authentication headers
     # --------------------------------------------------------
 
     def create_headers(self):
@@ -199,7 +199,7 @@ class SwitchBotClient:
         }
 
     # --------------------------------------------------------
-    # デバイス状態取得
+    # Retrieve device status
     # --------------------------------------------------------
 
     def get_device_status(self, device_id):
@@ -253,11 +253,11 @@ class SwitchBotClient:
         return result.get("body", {}).get("deviceList", [])
 
 # ============================================================
-# Prometheus Exporter本体
+# Prometheus exporter implementation
 # ============================================================
 #
-# 複数のSwitchBotデバイスを管理し、
-# 定期的にデータを取得してPrometheusへ公開する。
+# Manages multiple SwitchBot devices
+# and periodically collects data for Prometheus.
 # ============================================================
 
 class SwitchBotExporter:
@@ -301,7 +301,7 @@ class SwitchBotExporter:
         self.logger = logging.getLogger("switchbot-exporter")
 
     # --------------------------------------------------------
-    # 個別デバイスのデータ取得
+    # Collect data from an individual device
     # --------------------------------------------------------
 
     def collect_device(self, device):
@@ -381,7 +381,7 @@ class SwitchBotExporter:
             )
 
     # --------------------------------------------------------
-    # 全デバイスのデータ取得
+    # Collect data from all devices
     # --------------------------------------------------------
 
     def collect_all(self):
@@ -391,7 +391,7 @@ class SwitchBotExporter:
             self.collect_device(device)
 
     # --------------------------------------------------------
-    # Exporter起動・定期実行
+    # Start the exporter and run periodic collection
     # --------------------------------------------------------
 
     def run(self):
@@ -451,7 +451,7 @@ class SwitchBotExporter:
 
 
 # ============================================================
-# メイン処理
+# Main function
 # ============================================================
 
 def main():
@@ -473,12 +473,11 @@ def main():
 
 
 # ============================================================
-# Pythonプログラムのエントリーポイント
+# Python program entry point
 # ============================================================
 #
-# このファイルが直接実行された場合のみmain()を実行する。
-# 他のPythonファイルからimportされた場合は実行しない。
-# ============================================================
+# Runs main() only when this file is executed directly.
+# Does not run main() when this file is imported by another Python module.
 
 if __name__ == "__main__":
     main()
